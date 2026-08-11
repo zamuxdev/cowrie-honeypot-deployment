@@ -95,7 +95,9 @@ sudo chmod 700 /home/ss/.ssh
 sudo chmod 600 /home/ss/.ssh/authorized_keys
 ```
 
-Todo el acceso SSH se realiza con el usuario `ss` y escalación a root mediante `sudo`.
+Todo el acceso SSH se realiza con el usuario `ss` y escalación a root mediante `sudo`:
+
+![Escalación a root con sudo desde el usuario ss](evidence/admin-root.png)
 
 ### 3. Cambio de puerto SSH
 
@@ -186,6 +188,8 @@ Status: active
 [ 6] 2222/tcp (v6)              ALLOW IN    Anywhere (v6)
 ```
 
+![ufw status numbered con las 6 reglas activas](evidence/ufw-status.png)
+
 > 🧅 **Doble capa:** aunque UFW permite el 2222, el Cloud Firewall de Hetzner no lo expone a internet — solo entran 22 y 2200. El 2222 es accesible únicamente de forma local (redirección desde el 22).
 
 ---
@@ -275,6 +279,8 @@ LISTEN 0  4096  0.0.0.0:2200  0.0.0.0:*
 LISTEN 0  4096     [::]:2200     [::]:*
 ```
 
+![sshd escuchando únicamente en el puerto 2200](evidence/verificacion-puerto.png)
+
 El `sshd` real escucha únicamente en `:2200` (IPv4 e IPv6). Con Cowrie activo también aparece el `:2222` (`ss -tlnp | grep 2222`).
 
 ### Prueba del honeypot
@@ -291,9 +297,9 @@ root@webserver:~# pwd
 /root
 ```
 
-(Ver captura `evidence/sesion-atacante-pov.png`.)
+![Vista del atacante: shell emulada de Cowrie con el hostname falso webserver](evidence/sesion-atacante-pov.png)
 
-La sesión queda registrada de inmediato en el log de Cowrie — login, cada comando ejecutado y el TTY log de la sesión completa (ver captura `evidence/log-sesion-prueba.png`):
+La sesión queda registrada de inmediato en el log de Cowrie — login, cada comando ejecutado y el TTY log de la sesión completa:
 
 ```
 login attempt [root/1234] succeeded
@@ -303,6 +309,8 @@ CMD: pwd
 CMD: exit
 Closing TTY Log: var/lib/cowrie/tty/40a8c7190e26fbc4ad... after 38399 milliseconds
 ```
+
+![Sesión de prueba registrada en cowrie.log](evidence/log-sesion-prueba.png)
 
 ### Regla de redirección
 
@@ -355,13 +363,15 @@ Extraídas de `cowrie.json` (eventos `cowrie.login.success` y `cowrie.login.fail
 | 2 | `root:r00t` |
 | 2 | `root:qwerty` |
 
-(Ver captura `evidence/credenciales-capturadas.png`.)
+![Top de credenciales intentadas por atacantes, extraídas de cowrie.json](evidence/credenciales-capturadas.png)
 
 > 🕵️ Destacan los intentos contra usuarios como `solana` y `solv`: patrones típicos de bots que buscan nodos y validadores de criptomonedas expuestos por SSH, además del clásico diccionario sobre `root` y `ubuntu`.
 
 ### Sesiones de atacantes
 
-Ejemplo de sesión capturada en vivo (ver captura `evidence/log-ataque-en-vivo.png`): la IP `92.118.39.50` ingresó como `root` y ejecutó comandos de reconocimiento automatizado (`echo GPU:`, `echo LAST:`, `echo FILTER:`) antes de desconectarse tras ~12.7 segundos. Toda la sesión quedó grabada en un TTY log reproducible con `playlog`.
+Ejemplo de sesión capturada en vivo: la IP `92.118.39.50` ingresó como `root` y ejecutó comandos de reconocimiento automatizado (`echo GPU:`, `echo LAST:`, `echo FILTER:`) antes de desconectarse tras ~12.7 segundos. Toda la sesión quedó grabada en un TTY log reproducible con `playlog`.
+
+![Sesión real de un atacante ejecutando reconocimiento, capturada con tail -f](evidence/log-ataque-en-vivo.png)
 
 Consulta de las IPs más activas:
 
@@ -373,15 +383,17 @@ jq -r 'select(.src_ip != null) | .src_ip' ~/cowrie/var/log/cowrie/cowrie.json | 
 
 ## 📸 Evidencia
 
+Las capturas están incrustadas en sus secciones correspondientes. Índice de archivos:
+
 | Archivo | Descripción |
 |---------|-------------|
-| `evidence/credenciales-capturadas.png` | Top de credenciales intentadas por atacantes, extraídas de `cowrie.json` |
-| `evidence/log-ataque-en-vivo.png` | Sesión real de un atacante (`92.118.39.50`) ejecutando reconocimiento |
-| `evidence/sesion-atacante-pov.png` | Vista del atacante: shell emulada de Cowrie (`root@webserver`) |
-| `evidence/log-sesion-prueba.png` | La misma sesión registrada en `cowrie.log` (login, comandos, TTY log) |
-| `evidence/ufw-status.png` | `ufw status numbered` con las 6 reglas activas (2200/22/2222) |
-| `evidence/verificacion-puerto.png` | `ss -tlnp` mostrando `sshd` en `:2200` e IP pública `91.98.33.155` |
-| `evidence/admin-root.png` | Escalación `sudo whoami` → `root` con el usuario `ss` |
+| [`credenciales-capturadas.png`](evidence/credenciales-capturadas.png) | Top de credenciales intentadas por atacantes, extraídas de `cowrie.json` |
+| [`log-ataque-en-vivo.png`](evidence/log-ataque-en-vivo.png) | Sesión real de un atacante (`92.118.39.50`) ejecutando reconocimiento |
+| [`sesion-atacante-pov.png`](evidence/sesion-atacante-pov.png) | Vista del atacante: shell emulada de Cowrie (`root@webserver`) |
+| [`log-sesion-prueba.png`](evidence/log-sesion-prueba.png) | La misma sesión registrada en `cowrie.log` (login, comandos, TTY log) |
+| [`ufw-status.png`](evidence/ufw-status.png) | `ufw status numbered` con las 6 reglas activas (2200/22/2222) |
+| [`verificacion-puerto.png`](evidence/verificacion-puerto.png) | `ss -tlnp` mostrando `sshd` en `:2200` e IP pública `91.98.33.155` |
+| [`admin-root.png`](evidence/admin-root.png) | Escalación `sudo whoami` → `root` con el usuario `ss` |
 
 ---
 
