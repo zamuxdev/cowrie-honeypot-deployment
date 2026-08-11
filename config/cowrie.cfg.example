@@ -1,0 +1,12 @@
+# cowrie.cfg - Configuracion del honeypot
+# Copiar a etc/cowrie.cfg dentro del repo clonado de Cowrie
+
+[honeypot]
+# Hostname falso que vera el atacante en el prompt (root@webserver:~#)
+hostname = webserver
+
+[ssh]
+enabled = true
+# Cowrie escucha en 2222 (usuario sin privilegios);
+# el trafico del puerto 22 se redirige aqui via iptables nat
+listen_endpoints = tcp:2222:interface=0.0.0.0

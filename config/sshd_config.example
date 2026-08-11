@@ -1,0 +1,15 @@
+# sshd_config - Hardening del acceso administrativo
+# Aplicar en /etc/ssh/sshd_config y reiniciar con: sudo systemctl restart sshd
+
+# Puerto alternativo para el SSH real (el 22 queda para el honeypot)
+Port 2200
+
+# Desactivar login de root
+PermitRootLogin no
+
+# Solo autenticacion por clave
+PasswordAuthentication no
+PubkeyAuthentication yes
+
+# Solo el usuario administrativo puede acceder
+AllowUsers ss
