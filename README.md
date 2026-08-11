@@ -164,8 +164,8 @@ Segunda capa de filtrado, a nivel host:
 sudo apt install -y ufw
 
 sudo ufw allow 2200/tcp   # SSH administrativo
-sudo ufw allow 22/tcp     # Entrada publica del honeypot
-sudo ufw allow 2222/tcp   # Cowrie (redireccion interna)
+sudo ufw allow 22/tcp     # Entrada pública del honeypot
+sudo ufw allow 2222/tcp   # Cowrie (redirección interna)
 
 sudo ufw enable
 ```
@@ -366,7 +366,7 @@ Ejemplo de sesión capturada en vivo (ver captura `evidence/log-ataque-en-vivo.p
 Consulta de las IPs más activas:
 
 ```bash
-cat ~/cowrie/var/log/cowrie/cowrie.json | jq -r 'select(.src_ip != null) | .src_ip' | sort | uniq -c | sort -rn | head -10
+jq -r 'select(.src_ip != null) | .src_ip' ~/cowrie/var/log/cowrie/cowrie.json | sort | uniq -c | sort -rn | head -10
 ```
 
 ---
@@ -382,7 +382,6 @@ cat ~/cowrie/var/log/cowrie/cowrie.json | jq -r 'select(.src_ip != null) | .src_
 | `evidence/ufw-status.png` | `ufw status numbered` con las 6 reglas activas (2200/22/2222) |
 | `evidence/verificacion-puerto.png` | `ss -tlnp` mostrando `sshd` en `:2200` e IP pública `91.98.33.155` |
 | `evidence/admin-root.png` | Escalación `sudo whoami` → `root` con el usuario `ss` |
-| `evidence/firewall-hetzner.png` | Reglas del Cloud Firewall de Hetzner (inbound 22/2200, outbound 80/443/53/123) |
 
 ---
 
@@ -391,6 +390,7 @@ cat ~/cowrie/var/log/cowrie/cowrie.json | jq -r 'select(.src_ip != null) | .src_
 ```
 cowrie-honeypot-deployment/
 ├── README.md                 # Este archivo
+├── LICENSE
 ├── config/
 │   ├── sshd_config.example   # Hardening SSH (puerto 2200)
 │   └── cowrie.cfg.example    # Configuración del honeypot
@@ -401,8 +401,7 @@ cowrie-honeypot-deployment/
     ├── log-sesion-prueba.png
     ├── ufw-status.png
     ├── verificacion-puerto.png
-    ├── admin-root.png
-    └── firewall-hetzner.png
+    └── admin-root.png
 ```
 
 ---
