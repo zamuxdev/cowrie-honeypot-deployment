@@ -373,6 +373,10 @@ Ejemplo de sesión capturada en vivo: la IP `92.118.39.50` ingresó como `root` 
 
 ![Sesión real de un atacante ejecutando reconocimiento, capturada con tail -f](evidence/log-ataque-en-vivo.png)
 
+Otro patrón recurrente: bots escritos en Go (cliente `SSH-2.0-Go`) que, tras un login exitoso (`root/1q2w3e4r`), ejecutan un **script de reconocimiento en una sola línea** que recopila información del sistema —`uname`, arquitectura, uptime, nº de CPUs, modelo de CPU, GPU (`lspci | grep -i vga/nvidia`), últimos logins (`last`)— y prueba el comportamiento de la shell (`bash`, `sh`, `busybox`), devolviendo todo en campos etiquetados (`UNAME:`, `ARCH:`, `CPUS:`, `GPU:`, `LAST:`, `FILTER:`). Típico de botnets que perfilan víctimas para decidir qué payload desplegar:
+
+![Script de reconocimiento automatizado ejecutado por un bot, capturado en cowrie.log](evidence/log-ataque-script.png)
+
 Consulta de las IPs más activas:
 
 ```bash
@@ -389,6 +393,7 @@ Las capturas están incrustadas en sus secciones correspondientes. Índice de ar
 |---------|-------------|
 | [`credenciales-capturadas.png`](evidence/credenciales-capturadas.png) | Top de credenciales intentadas por atacantes, extraídas de `cowrie.json` |
 | [`log-ataque-en-vivo.png`](evidence/log-ataque-en-vivo.png) | Sesión real de un atacante (`92.118.39.50`) ejecutando reconocimiento |
+| [`log-ataque-script.png`](evidence/log-ataque-script.png) | Script de reconocimiento automatizado de un bot en Go (`SSH-2.0-Go`) |
 | [`sesion-atacante-pov.png`](evidence/sesion-atacante-pov.png) | Vista del atacante: shell emulada de Cowrie (`root@webserver`) |
 | [`log-sesion-prueba.png`](evidence/log-sesion-prueba.png) | La misma sesión registrada en `cowrie.log` (login, comandos, TTY log) |
 | [`ufw-status.png`](evidence/ufw-status.png) | `ufw status numbered` con las 6 reglas activas (2200/22/2222) |
@@ -409,6 +414,7 @@ cowrie-honeypot-deployment/
 └── evidence/
     ├── credenciales-capturadas.png
     ├── log-ataque-en-vivo.png
+    ├── log-ataque-script.png
     ├── sesion-atacante-pov.png
     ├── log-sesion-prueba.png
     ├── ufw-status.png
